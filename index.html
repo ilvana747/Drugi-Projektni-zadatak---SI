@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping List - Moja Lista Kupovine</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+        .container {
+            max-width: 700px;
+        }
+        .card {
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: none;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 25px;
+        }
+        .card-header h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 2rem;
+        }
+        .card-header p {
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            border: none;
+            margin-bottom: 20px;
+        }
+        .nav-tabs .nav-link {
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0;
+            margin: 0 5px;
+            transition: all 0.3s;
+        }
+        .nav-tabs .nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        .nav-tabs .nav-link.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        /* Home page styles */
+        .hero-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .hero-section h2 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .hero-section .lead {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .feature-card i {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .cta-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Store cards */
+        .store-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        .store-card:hover {
+            transform: translateX(10px);
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .store-card.selected {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        .store-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-right: 20px;
+        }
+        .store-info h5 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        .store-info p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .shopping-item {
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .shopping-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .shopping-item.completed {
+            border-left-color: #28a745;
+            background: #f8f9fa;
+        }
+        .shopping-item.completed .item-text {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+        .item-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            flex-grow: 1;
+            cursor: pointer;
+        }
+        .item-quantity {
+            background: #e9ecef;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #495057;
+            margin-right: 10px;
+        }
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+        .filter-buttons {
+            margin: 20px 0;
+        }
+        .filter-buttons .btn {
+            border-radius: 20px;
+            margin: 0 5px;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .add-item-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        #itemInput, #quantityInput {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        #itemInput:focus, #quantityInput:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header text-center">
+                <h1><i class="fas fa-shopping-cart"></i> Shopping List</h1>
+                <p>Organizuj svoju kupovinu lako i brzo</p>
+            </div>
+            <div class="card-body">
+                <!-- Navigation -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showPage('home')">
+                            <i class="fas fa-home"></i> Početna
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('list')">
+                            <i class="fas fa-list"></i> Moja Lista
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('stores')">
+                            <i class="fas fa-store"></i> Prodavnice
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- HOME PAGE -->
+                <div id="homePage" class="page active">
+                    <div class="hero-section">
+                        <h2>Dobrodošli u Shopping List App! 🛒</h2>
+                        <p class="lead">Vaš digitalni pomoćnik za organizovanu kupovinu</p>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-4">
+                                <div class="feature-card">
+                                    <i class="fas fa-check-circle"></i>
+                                    <h5>Jednostavno</h5>
+                                    <p>Brzo dodaj i organizuj stavke koje trebaš kupiti</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="feature-card">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <h5>Responzivno</h5>
+                                    <p>Radi na svim uređajima - telefon, tablet, računar</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="feature-card">
+                                    <i class="fas fa-save"></i>
+                                    <h5>Auto-čuvanje</h5>
+                                    <p>Sve se automatski čuva, bez brige o gubitku podataka</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button class="cta-button" onclick="showPage('list')">
+                                Kreni sa kupovinom <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+
+                        <div class="mt-5 text-start">
+                            <h4 class="text-center mb-3">📋 Kako koristiti?</h4>
+                            <ol class="list-group list-group-numbered">
+                                <li class="list-group-item">Idi na <strong>"Moja Lista"</strong> tab</li>
+                                <li class="list-group-item">Dodaj proizvode koje trebaš kupiti</li>
+                                <li class="list-group-item">Označi stavke kada ih kupiš</li>
+                                <li class="list-group-item">Biraj prodavnicu u <strong>"Prodavnice"</strong> tabu</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SHOPPING LIST PAGE -->
+                <div id="listPage" class="page">
+                    <!-- Statistika -->
+                    <div class="stats">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <strong id="totalItems">0</strong>
+                                <div class="small text-muted">Ukupno</div>
+                            </div>
+                            <div class="col-4">
+                                <strong id="activeItems">0</strong>
+                                <div class="small text-muted">Aktivne</div>
+                            </div>
+                            <div class="col-4">
+                                <strong id="completedItems">0</strong>
+                                <div class="small text-muted">Kupljene</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dodavanje nove stavke -->
+                    <div class="add-item-section">
+                        <h5 class="mb-3"><i class="fas fa-plus-circle"></i> Dodaj novu stavku</h5>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <input type="text" id="itemInput" class="form-control" placeholder="Naziv proizvoda..." />
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="quantityInput" class="form-control" placeholder="Količina" value="1" />
+                            </div>
+                            <div class="col-md-3">
+                                <button id="addBtn" class="btn btn-primary w-100">
+                                    <i class="fas fa-plus"></i> Dodaj
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter dugmad -->
+                    <div class="filter-buttons text-center">
+                        <button class="btn btn-outline-secondary active" data-filter="all">
+                            <i class="fas fa-list"></i> Sve
+                        </button>
+                        <button class="btn btn-outline-primary" data-filter="active">
+                            <i class="fas fa-clock"></i> Aktivne
+                        </button>
+                        <button class="btn btn-outline-success" data-filter="completed">
+                            <i class="fas fa-check"></i> Kupljene
+                        </button>
+                    </div>
+
+                    <!-- Lista stavki -->
+                    <div id="shoppingList"></div>
+
+                    <!-- Prazno stanje -->
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <i class="fas fa-shopping-basket"></i>
+                        <h4>Nema stavki na listi</h4>
+                        <p class="text-muted">Dodaj prvu stavku na svoju shopping listu!</p>
+                    </div>
+                </div>
+
+                <!-- STORES PAGE -->
+                <div id="storesPage" class="page">
+                    <div class="mb-4">
+                        <h4 class="mb-3"><i class="fas fa-store"></i> Popularne prodavnice</h4>
+                        <p class="text-muted">Odaberi prodavnicu gdje planiraš kupovati</p>
+                    </div>
+
+                    <div id="storesList">
+                        <div class="store-card" onclick="selectStore('bingo')">
+                            <div class="d-flex align-items-center">
+                                <div class="store-logo" style="background: #e74c3c;">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </div>
+                                <div class="store-info flex-grow-1">
+                                    <h5>Bingo</h5>
+                                    <p><i class="fas fa-map-marker-alt"></i> Širom BiH | <i class="fas fa-clock"></i> 07:00 - 22:00</p>
+                                </div>
+                                <div class="text-success" id="bingo-check" style="display: none;">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="store-card" onclick="selectStore('dm')">
+                            <div class="d-flex align-items-center">
+                                <div class="store-logo" style="background: #3498db;">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <div class="store-info flex-grow-1">
+                                    <h5>DM</h5>
+                                    <p><i class="fas fa-map-marker-alt"></i> Drogerija | <i class="fas fa-clock"></i> 08:00 - 21:00</p>
+                                </div>
+                                <div class="text-success" id="dm-check" style="display: none;">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="store-card" onclick="selectStore('konzum')">
+                            <div class="d-flex align-items-center">
+                                <div class="store-logo" style="background: #e67e22;">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="store-info flex-grow-1">
+                                    <h5>Konzum</h5>
+                                    <p><i class="fas fa-map-marker-alt"></i> Najveća mreža | <i class="fas fa-clock"></i> 07:00 - 23:00</p>
+                                </div>
+                                <div class="text-success" id="konzum-check" style="display: none;">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="store-card" onclick="selectStore('amko')">
+                            <div class="d-flex align-items-center">
+                                <div class="store-logo" style="background: #27ae60;">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <div class="store-info flex-grow-1">
+                                    <h5>AMKO</h5>
+                                    <p><i class="fas fa-map-marker-alt"></i> Lokalno | <i class="fas fa-clock"></i> 07:00 - 22:00</p>
+                                </div>
+                                <div class="text-success" id="amko-check" style="display: none;">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-4" id="selectedStoreAlert" style="display: none;">
+                        <i class="fas fa-info-circle"></i> <strong>Odabrana prodavnica:</strong> <span id="selectedStoreName"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="text-center mt-3 text-white">
+            <small>© 2024/2025 Shopping List App | Softver Inženjering Projekat</small>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let items = [];
+        let currentFilter = 'all';
+        let editingId = null;
+        let selectedStore = null;
+
+        // Page navigation
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageName + 'Page').classList.add('active');
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Store selection
+        function selectStore(storeName) {
+            // Remove previous selection
+            document.querySelectorAll('.store-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelectorAll('[id$="-check"]').forEach(check => {
+                check.style.display = 'none';
+            });
+            
+            // Select new store
+            event.currentTarget.classList.add('selected');
+            document.getElementById(storeName + '-check').style.display = 'block';
+            
+            selectedStore = storeName;
+            
+            // Show alert
+            const storeNames = {
+                'bingo': 'Bingo',
+                'dm': 'DM',
+                'konzum': 'Konzum',
+                'amko': 'AMKO'
+            };
+            document.getElementById('selectedStoreName').textContent = storeNames[storeName];
+            document.getElementById('selectedStoreAlert').style.display = 'block';
+            
+            // Save selection
+            localStorage.setItem('selectedStore', storeName);
+        }
+
+        // Load selected store
+        function loadSelectedStore() {
+            const stored = localStorage.getItem('selectedStore');
+            if (stored) {
+                const storeCard = document.querySelector(`[onclick="selectStore('${stored}')"]`);
+                if (storeCard) {
+                    storeCard.classList.add('selected');
+                    document.getElementById(stored + '-check').style.display = 'block';
+                    
+                    const storeNames = {
+                        'bingo': 'Bingo',
+                        'dm': 'DM',
+                        'konzum': 'Konzum',
+                        'amko': 'AMKO'
+                    };
+                    document.getElementById('selectedStoreName').textContent = storeNames[stored];
+                    document.getElementById('selectedStoreAlert').style.display = 'block';
+                    selectedStore = stored;
+                }
+            }
+        }
+
+        // Učitaj podatke iz memorije
+        function loadItems() {
+            const stored = localStorage.getItem('shoppingItems');
+            if (stored) {
+                items = JSON.parse(stored);
+            }
+        }
+
+        // Sačuvaj podatke
+        function saveItems() {
+            localStorage.setItem('shoppingItems', JSON.stringify(items));
+        }
+
+        // Dodaj novu stavku
+        function addItem() {
+            const input = document.getElementById('itemInput');
+            const quantityInput = document.getElementById('quantityInput');
+            const text = input.value.trim();
+            const quantity = quantityInput.value.trim() || '1';
+
+            if (text === '') {
+                alert('Molimo unesite naziv proizvoda!');
+                return;
+            }
+
+            if (editingId !== null) {
+                // Edituj postojeću stavku
+                const item = items.find(i => i.id === editingId);
+                if (item) {
+                    item.text = text;
+                    item.quantity = quantity;
+                }
+                editingId = null;
+                document.getElementById('addBtn').innerHTML = '<i class="fas fa-plus"></i> Dodaj';
+            } else {
+                // Dodaj novu stavku
+                const newItem = {
+                    id: Date.now(),
+                    text: text,
+                    quantity: quantity,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                items.push(newItem);
+            }
+
+            input.value = '';
+            quantityInput.value = '1';
+            saveItems();
+            renderItems();
+            input.focus();
+        }
+
+        // Obriši stavku
+        function deleteItem(id) {
+            if (confirm('Da li ste sigurni da želite obrisati ovu stavku?')) {
+                items = items.filter(item => item.id !== id);
+                saveItems();
+                renderItems();
+            }
+        }
+
+        // Toggle completed status
+        function toggleComplete(id) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                saveItems();
+                renderItems();
+            }
+        }
+
+        // Edituj stavku
+        function editItem(id) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                document.getElementById('itemInput').value = item.text;
+                document.getElementById('quantityInput').value = item.quantity;
+                editingId = id;
+                document.getElementById('addBtn').innerHTML = '<i class="fas fa-save"></i> Sačuvaj';
+                document.getElementById('itemInput').focus();
+            }
+        }
+
+        // Filtriraj stavke
+        function filterItems(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-buttons .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+            renderItems();
+        }
+
+        // Renderuj listu
+        function renderItems() {
+            const list = document.getElementById('shoppingList');
+            const emptyState = document.getElementById('emptyState');
+            
+            let filteredItems = items;
+            if (currentFilter === 'active') {
+                filteredItems = items.filter(item => !item.completed);
+            } else if (currentFilter === 'completed') {
+                filteredItems = items.filter(item => item.completed);
+            }
+
+            if (filteredItems.length === 0) {
+                list.innerHTML = '';
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                list.innerHTML = filteredItems.map(item => `
+                    <div class="shopping-item ${item.completed ? 'completed' : ''} d-flex align-items-center">
+                        <div class="form-check me-3">
+                            <input class="form-check-input" type="checkbox" ${item.completed ? 'checked' : ''} 
+                                   onchange="toggleComplete(${item.id})" style="cursor: pointer;">
+                        </div>
+                        <div class="item-text" onclick="toggleComplete(${item.id})">
+                            ${item.text}
+                        </div>
+                        <span class="item-quantity">${item.quantity}</span>
+                        <button class="btn btn-sm btn-warning btn-action" onclick="editItem(${item.id})" title="Edituj">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-action" onclick="deleteItem(${item.id})" title="Obriši">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            updateStats();
+        }
+
+        // Ažuriraj statistiku
+        function updateStats() {
+            const total = items.length;
+            const completed = items.filter(item => item.completed).length;
+            const active = total - completed;
+
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('activeItems').textContent = active;
+            document.getElementById('completedItems').textContent = completed;
+        }
+
+        // Event listeners
+        document.getElementById('addBtn').addEventListener('click', addItem);
+        document.getElementById('itemInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+        document.getElementById('quantityInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+
+        document.querySelectorAll('.filter-buttons .btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterItems(btn.dataset.filter);
+            });
+        });
+
+        // Inicijalizuj app
+        loadItems();
+        loadSelectedStore();
+        renderItems();
+    </script>
+</body>
+</html>
